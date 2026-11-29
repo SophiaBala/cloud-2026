@@ -1,0 +1,27 @@
+{
+  "target_url": "http://localhost:8080/measurements",
+  "api_key": "local-dev-key",
+  "duration_s": 300,
+  "log_every_s": 10,
+  "anomaly_rate": 0.01,
+  "sensors": [
+    {
+      "sensor_id": "temp-lviv-01",
+      "sensor_type": "temperature",
+      "interval_ms": 50,
+      "location": {"lat": 49.8397, "lon": 24.0297}
+    },
+    {
+      "sensor_id": "hum-lviv-01",
+      "sensor_type": "humidity",
+      "interval_ms": 70,
+      "location": {"lat": 49.8419, "lon": 24.0315}
+    },
+    {
+      "sensor_id": "light-lviv-01",
+      "sensor_type": "illuminance",
+      "interval_ms": 100,
+      "location": {"lat": 49.8350, "lon": 24.0140}
+    }
+  ]
+}
