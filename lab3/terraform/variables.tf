@@ -12,3 +12,18 @@ variable "ingest_rate_limit" {
   type    = number
   default = 200
 }
+
+variable "db_name" {
+  type    = string
+  default = "iot"
+}
+
+variable "db_max_acu" {
+  type    = number
+  default = 1
+}
+
+variable "processor_max_concurrency" {
+  type    = number
+  default = 2
+}
