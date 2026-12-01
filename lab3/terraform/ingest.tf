@@ -141,6 +141,8 @@ resource "aws_api_gateway_deployment" "ingest" {
       aws_api_gateway_integration_response.accepted.response_templates,
       aws_api_gateway_integration_response.failed.response_templates,
       aws_api_gateway_gateway_response.bad_body.response_templates,
+      aws_api_gateway_method.get_history.id,
+      aws_api_gateway_integration.history.uri,
     ]))
   }
 

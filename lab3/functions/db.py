@@ -1,3 +1,4 @@
+import json
 import os
 import time
 
@@ -14,10 +15,10 @@ SCHEMA_FILE = os.path.join(os.path.dirname(__file__), "schema.sql")
 schema_ready = False
 
 
-def execute(sql, params=None):
+def execute(sql, params=None, **extra):
     for _ in range(15):
         try:
-            return rds.execute_statement(sql=sql, parameters=params or [], **TARGET)
+            return rds.execute_statement(sql=sql, parameters=params or [], **TARGET, **extra)
         except ClientError as exc:
             if exc.response["Error"]["Code"] != "DatabaseResumingException":
                 raise
@@ -90,3 +91,25 @@ def insert_measurements(rows):
     sql = (f"INSERT INTO measurements ({', '.join(COLUMNS)}) VALUES {', '.join(values)} "
            "ON CONFLICT (sensor_id, measured_at) DO NOTHING RETURNING sensor_id")
     return len(execute(sql, params).get("records") or [])
+
+
+def history(sensor_id, start, end, limit):
+    result = execute(
+        "SELECT sensor_id, sensor_type, value, unit, raw_value, raw_unit, delta, status, "
+        "json_build_object('lat', lat, 'lon', lon) AS location, "
+        "to_char(measured_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS measured_at "
+        "FROM measurements WHERE sensor_id = :sensor_id AND measured_at >= :since AND measured_at <= :until "
+        "ORDER BY measured_at DESC LIMIT :limit",
+        [
+            text("sensor_id", sensor_id),
+            timestamp("since", start),
+            timestamp("until", end),
+            {"name": "limit", "value": {"longValue": limit}},
+        ],
+        formatRecordsAs="JSON",
+    )
+    rows = json.loads(result.get("formattedRecords") or "[]")
+    for row in rows:
+        if isinstance(row["location"], str):
+            row["location"] = json.loads(row["location"])
+    return rows
