@@ -2,6 +2,7 @@ import json
 import logging
 
 import db
+import raw_store
 from sensors import InvalidMeasurement, process
 
 log = logging.getLogger()
@@ -22,8 +23,10 @@ def parse(records, failures):
 def handler(event, context):
     db.ensure_schema()
     failures, rows, previous = [], [], {}
+    messages = parse(event["Records"], failures)
+    raw_saved = raw_store.save(messages)
 
-    for message_id, msg in parse(event["Records"], failures):
+    for message_id, msg in messages:
         try:
             sensor_id = msg["sensor_id"]
             if sensor_id not in previous:
@@ -50,6 +53,7 @@ def handler(event, context):
     inserted = db.insert_measurements(rows)
     log.info(json.dumps({
         "received": len(event["Records"]),
+        "raw_saved": raw_saved,
         "inserted": inserted,
         "duplicates": len(rows) - inserted,
         "failed": len(failures),

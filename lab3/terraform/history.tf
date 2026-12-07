@@ -20,6 +20,11 @@ resource "aws_iam_role_policy" "history" {
       },
       {
         Effect   = "Allow"
+        Action   = ["dynamodb:Query"]
+        Resource = aws_dynamodb_table.raw.arn
+      },
+      {
+        Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
         Resource = aws_rds_cluster.db.master_user_secret[0].secret_arn
       },
@@ -47,6 +52,7 @@ resource "aws_lambda_function" "history" {
       DB_CLUSTER_ARN = aws_rds_cluster.db.arn
       DB_SECRET_ARN  = aws_rds_cluster.db.master_user_secret[0].secret_arn
       DB_NAME        = var.db_name
+      RAW_TABLE      = aws_dynamodb_table.raw.name
     }
   }
 

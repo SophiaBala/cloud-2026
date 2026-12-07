@@ -27,3 +27,13 @@ variable "processor_max_concurrency" {
   type    = number
   default = 2
 }
+
+variable "max_receive_count" {
+  type    = number
+  default = 3
+}
+
+variable "alert_email" {
+  type    = string
+  default = null
+}

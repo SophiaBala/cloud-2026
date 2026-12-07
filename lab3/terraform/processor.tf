@@ -42,6 +42,11 @@ resource "aws_iam_role_policy" "processor" {
       },
       {
         Effect   = "Allow"
+        Action   = ["dynamodb:BatchWriteItem", "dynamodb:PutItem"]
+        Resource = aws_dynamodb_table.raw.arn
+      },
+      {
+        Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
         Resource = aws_rds_cluster.db.master_user_secret[0].secret_arn
       },
@@ -61,7 +66,7 @@ resource "aws_lambda_function" "processor" {
   handler          = "processor.handler"
   filename         = data.archive_file.functions.output_path
   source_code_hash = data.archive_file.functions.output_base64sha256
-  timeout          = 60
+  timeout          = 50
   memory_size      = 256
 
   environment {
@@ -69,6 +74,7 @@ resource "aws_lambda_function" "processor" {
       DB_CLUSTER_ARN = aws_rds_cluster.db.arn
       DB_SECRET_ARN  = aws_rds_cluster.db.master_user_secret[0].secret_arn
       DB_NAME        = var.db_name
+      RAW_TABLE      = aws_dynamodb_table.raw.name
     }
   }
 

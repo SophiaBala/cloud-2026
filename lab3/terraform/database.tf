@@ -24,7 +24,7 @@ resource "aws_rds_cluster" "db" {
   cluster_identifier          = "${var.project}-db"
   engine                      = "aurora-postgresql"
   engine_mode                 = "provisioned"
-  engine_version              = "16.8"
+  engine_version              = "16.13"
   database_name               = var.db_name
   master_username             = "iot_admin"
   manage_master_user_password = true
@@ -41,6 +41,10 @@ resource "aws_rds_cluster" "db" {
     max_capacity             = var.db_max_acu
     seconds_until_auto_pause = 300
   }
+
+  lifecycle {
+    ignore_changes = [engine_version]
+  }
 }
 
 resource "aws_rds_cluster_instance" "db" {
@@ -49,4 +53,8 @@ resource "aws_rds_cluster_instance" "db" {
   instance_class     = "db.serverless"
   engine             = aws_rds_cluster.db.engine
   engine_version     = aws_rds_cluster.db.engine_version
+
+  lifecycle {
+    ignore_changes = [engine_version]
+  }
 }

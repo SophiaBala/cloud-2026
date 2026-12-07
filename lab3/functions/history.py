@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 import db
+import raw_store
 
 DEFAULT_LIMIT = 100
 MAX_LIMIT = 1000
@@ -47,10 +48,15 @@ def handler(event, context):
         end = parse_time("to", query.get("to"), datetime.now(timezone.utc))
         start = parse_time("from", query.get("from"), end - DEFAULT_WINDOW)
         limit = parse_limit(query.get("limit"))
+        source = query.get("source", "sql")
+        if source not in ("sql", "dynamodb"):
+            raise ValueError("source must be sql or dynamodb")
         if start > end:
             raise ValueError("from must be earlier than to")
     except ValueError as exc:
         return reply(400, {"message": str(exc)})
 
+    if source == "dynamodb":
+        return reply(200, raw_store.history(sensor_id, start, end, limit))
     db.ensure_schema()
     return reply(200, db.history(sensor_id, iso(start), iso(end), limit))
