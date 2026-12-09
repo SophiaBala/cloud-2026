@@ -135,6 +135,7 @@ resource "aws_api_gateway_deployment" "ingest" {
   triggers = {
     redeploy = sha1(jsonencode([
       file("${path.module}/../schema/measurement.json"),
+      file("${path.module}/../schema/upload.json"),
       aws_api_gateway_method.post_measurement.id,
       aws_api_gateway_integration.sqs.uri,
       aws_api_gateway_integration.sqs.request_templates,
@@ -143,6 +144,8 @@ resource "aws_api_gateway_deployment" "ingest" {
       aws_api_gateway_gateway_response.bad_body.response_templates,
       aws_api_gateway_method.get_history.id,
       aws_api_gateway_integration.history.uri,
+      aws_api_gateway_method.post_upload.id,
+      aws_api_gateway_integration.uploads.uri,
     ]))
   }
 

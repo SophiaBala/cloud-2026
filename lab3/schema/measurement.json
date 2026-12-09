@@ -13,7 +13,7 @@
     },
     "sensor_type": {
       "type": "string",
-      "enum": ["temperature", "humidity", "illuminance"]
+      "enum": ["temperature", "humidity", "illuminance", "camera"]
     },
     "value": {
       "type": "number"
@@ -35,6 +35,21 @@
     "measured_at": {
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "object_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^camera/[A-Za-z0-9_-]+/[A-Za-z0-9/._-]+$"
     }
-  }
+  },
+  "anyOf": [
+    {
+      "properties": {"sensor_type": {"enum": ["temperature", "humidity", "illuminance"]}}
+    },
+    {
+      "properties": {"sensor_type": {"enum": ["camera"]}},
+      "required": ["object_key"]
+    }
+  ]
 }

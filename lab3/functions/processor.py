@@ -32,6 +32,7 @@ def handler(event, context):
             if sensor_id not in previous:
                 previous[sensor_id] = db.previous_value(sensor_id, msg["measured_at"])
             row = {
+                "object_key": None,
                 **process(msg, previous[sensor_id]),
                 "sensor_id": sensor_id,
                 "sensor_type": msg["sensor_type"],
@@ -46,7 +47,7 @@ def handler(event, context):
             log.warning("message %s rejected: %s", message_id, exc)
             failures.append(message_id)
             continue
-        if row["status"] == "ok":
+        if row["status"] != "out_of_range":
             previous[sensor_id] = row["value"]
         rows.append(row)
 

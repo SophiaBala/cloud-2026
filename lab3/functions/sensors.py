@@ -1,3 +1,6 @@
+import blobs
+
+
 class InvalidMeasurement(Exception):
     pass
 
@@ -41,10 +44,34 @@ def process_illuminance(msg, previous):
     return result(msg, value, "lx", previous, low=0, high=100000, max_jump=2000)
 
 
+def process_camera(msg, previous):
+    size = convert(msg, {"B": lambda v: v, "kB": lambda v: v * 1024})
+    key = msg.get("object_key")
+    if not isinstance(key, str) or not key.startswith(blobs.key_prefix(msg["sensor_id"])):
+        raise InvalidMeasurement(f"object_key {key!r} does not belong to {msg['sensor_id']}")
+    stored = blobs.head(key)
+    if stored is None:
+        raise InvalidMeasurement(f"object {key} is not in the bucket")
+    if stored["size"] > blobs.MAX_IMAGE_BYTES or stored["content_type"] not in blobs.IMAGE_TYPES:
+        status = "out_of_range"
+    elif stored["size"] != size:
+        status = "anomaly"
+    else:
+        status = "ok"
+    return {
+        "value": round(stored["size"] / 1024, 3),
+        "unit": "kB",
+        "delta": None,
+        "status": status,
+        "object_key": key,
+    }
+
+
 HANDLERS = {
     "temperature": process_temperature,
     "humidity": process_humidity,
     "illuminance": process_illuminance,
+    "camera": process_camera,
 }
 
 

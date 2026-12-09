@@ -57,7 +57,8 @@ def timestamp(name, iso):
 def previous_value(sensor_id, before):
     result = execute(
         "SELECT value FROM measurements WHERE sensor_id = :sensor_id AND measured_at < :before "
-        "AND status = 'ok' ORDER BY measured_at DESC LIMIT 1",
+        "AND measured_at >= :before - interval '5 minutes' AND status <> 'out_of_range' "
+        "ORDER BY measured_at DESC LIMIT 1",
         [text("sensor_id", sensor_id), timestamp("before", before)],
     )
     records = result.get("records") or []
@@ -65,7 +66,7 @@ def previous_value(sensor_id, before):
 
 
 COLUMNS = ("sensor_id", "measured_at", "sensor_type", "value", "unit", "raw_value", "raw_unit",
-           "delta", "status", "lat", "lon", "message_id")
+           "delta", "status", "lat", "lon", "message_id", "object_key")
 
 
 def insert_measurements(rows):
@@ -87,6 +88,7 @@ def insert_measurements(rows):
             number(f"lat{i}", row["lat"]),
             number(f"lon{i}", row["lon"]),
             text(f"message_id{i}", row["message_id"]),
+            text(f"object_key{i}", row.get("object_key")),
         ]
     sql = (f"INSERT INTO measurements ({', '.join(COLUMNS)}) VALUES {', '.join(values)} "
            "ON CONFLICT (sensor_id, measured_at) DO NOTHING RETURNING sensor_id")
@@ -95,7 +97,7 @@ def insert_measurements(rows):
 
 def history(sensor_id, start, end, limit):
     result = execute(
-        "SELECT sensor_id, sensor_type, value, unit, raw_value, raw_unit, delta, status, "
+        "SELECT sensor_id, sensor_type, value, unit, raw_value, raw_unit, delta, status, object_key, "
         "json_build_object('lat', lat, 'lon', lon) AS location, "
         "to_char(measured_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS measured_at "
         "FROM measurements WHERE sensor_id = :sensor_id AND measured_at >= :since AND measured_at <= :until "

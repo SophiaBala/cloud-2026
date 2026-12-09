@@ -22,6 +22,12 @@
       "sensor_type": "illuminance",
       "interval_ms": 100,
       "location": {"lat": 49.8350, "lon": 24.0140}
+    },
+    {
+      "sensor_id": "cam-lviv-01",
+      "sensor_type": "camera",
+      "interval_s": 15,
+      "location": {"lat": 49.8414, "lon": 24.0316}
     }
   ]
 }

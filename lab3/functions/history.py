@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 
+import blobs
 import db
 import raw_store
 
@@ -57,6 +58,8 @@ def handler(event, context):
         return reply(400, {"message": str(exc)})
 
     if source == "dynamodb":
-        return reply(200, raw_store.history(sensor_id, start, end, limit))
-    db.ensure_schema()
-    return reply(200, db.history(sensor_id, iso(start), iso(end), limit))
+        rows = raw_store.history(sensor_id, start, end, limit)
+    else:
+        db.ensure_schema()
+        rows = db.history(sensor_id, iso(start), iso(end), limit)
+    return reply(200, [blobs.with_image_url(row) for row in rows])

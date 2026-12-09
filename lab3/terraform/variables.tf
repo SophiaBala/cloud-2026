@@ -37,3 +37,18 @@ variable "alert_email" {
   type    = string
   default = null
 }
+
+variable "upload_url_ttl" {
+  type    = number
+  default = 60
+}
+
+variable "download_url_ttl" {
+  type    = number
+  default = 300
+}
+
+variable "blob_retention_days" {
+  type    = number
+  default = 30
+}

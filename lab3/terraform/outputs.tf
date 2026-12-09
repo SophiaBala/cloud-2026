@@ -14,3 +14,11 @@ output "queue_url" {
 output "api_base_url" {
   value = aws_api_gateway_stage.v1.invoke_url
 }
+
+output "uploads_url" {
+  value = "${aws_api_gateway_stage.v1.invoke_url}/uploads"
+}
+
+output "blob_bucket" {
+  value = aws_s3_bucket.blobs.bucket
+}

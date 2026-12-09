@@ -14,3 +14,5 @@ CREATE TABLE IF NOT EXISTS measurements (
     processed_at TIMESTAMPTZ      NOT NULL DEFAULT now(),
     PRIMARY KEY (sensor_id, measured_at)
 );
+
+ALTER TABLE measurements ADD COLUMN IF NOT EXISTS object_key VARCHAR(256);

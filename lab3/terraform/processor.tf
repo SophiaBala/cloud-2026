@@ -47,6 +47,17 @@ resource "aws_iam_role_policy" "processor" {
       },
       {
         Effect   = "Allow"
+        Action   = ["s3:GetObject"]
+        Resource = "${aws_s3_bucket.blobs.arn}/camera/*"
+      },
+      {
+        Effect    = "Allow"
+        Action    = ["s3:ListBucket"]
+        Resource  = aws_s3_bucket.blobs.arn
+        Condition = { StringLike = { "s3:prefix" = ["camera/*"] } }
+      },
+      {
+        Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
         Resource = aws_rds_cluster.db.master_user_secret[0].secret_arn
       },
@@ -75,6 +86,7 @@ resource "aws_lambda_function" "processor" {
       DB_SECRET_ARN  = aws_rds_cluster.db.master_user_secret[0].secret_arn
       DB_NAME        = var.db_name
       RAW_TABLE      = aws_dynamodb_table.raw.name
+      BLOB_BUCKET    = aws_s3_bucket.blobs.bucket
     }
   }
 
