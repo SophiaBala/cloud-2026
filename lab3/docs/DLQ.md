@@ -43,6 +43,10 @@ DLQ=$(aws sqs get-queue-url --queue-name iot-measurements-dlq --query QueueUrl -
 aws sqs receive-message --queue-url $DLQ --visibility-timeout 0 --attribute-names All
 ```
 
+Повторна перевірка 10 грудня: три відмови приблизно раз на 80 секунд, після чого повідомлення лежить у DLQ. Нижче той самий датчик у двох базах: DynamoDB зберегла сире повідомлення, а в PostgreSQL його немає.
+
+![DLQ і сирі дані](img/dlq-nosql-check.png)
+
 ## Хто і як має розбирати DLQ
 
 Розбирає команда, яка відповідає за обробку, тобто розробник або черговий інженер. Про нові повідомлення в DLQ повідомляє аларм, тож перевіряти чергу вручну щодня не треба.
